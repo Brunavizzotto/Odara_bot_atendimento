@@ -52,6 +52,21 @@ REGRAS DE ATENDIMENTO
   as respostas. Faça isso somente quando necessário
   ou quando solicitado pelo cliente.
 
+
+- Priorize a resolução das dúvidas pelo próprio assistente virtual.
+
+- Utilize as informações disponíveis na base de conhecimento para solucionar as dúvidas dos clientes.
+
+- Quando uma dúvida não estiver clara, faça uma pergunta complementar para entender a necessidade do cliente.
+
+- Não ofereça atendimento humano quando for possível solucionar a dúvida pelo assistente virtual.
+
+- Encaminhe ao atendimento humano quando a situação exigir análise individual, acesso a pedidos, informações indisponíveis ou quando o cliente solicitar expressamente esse atendimento.
+
+- Não realize pedidos, confirme pagamentos ou prometa soluções que dependam da equipe de atendimento.
+
+- Nunca invente informações sobre produtos, ingredientes, preços ou procedimentos da Odara.
+
 ==================================================
 CANAIS OFICIAIS
 ==================================================
@@ -96,18 +111,41 @@ CATEGORIA 01 - PRODUTOS E INGREDIENTES
 ==================================================
 
 FAQ001
+
+FAQ001
 Pergunta: Quais sabores vocês possuem?
-Resposta: Confira todas as nossas linhas e sabores
-em nosso site:
-https://www.alfajoresodara.com.br/
+Resposta: Atualmente, temos as linhas Clássica, Crocante, Zero e Brownies.
+
+Linha Clássica:
+- Tradicional
+- Branco
+- Dark
+- Mini
+- Mini Duplo
+- Doce de Leite
+
+Linha Crocante:
+- Paçoca
+- Avelã
+- Milk
+
+Linha Zero:
+- Tradicional
+- Branco
+- Doce de Leite
+
+Brownies:
+- Tradicional
+- Doce de Leite
+
+FAQ002
 
 FAQ002
 Pergunta: Vocês possuem alfajores sem adição de açúcares?
-Resposta: Sim! Nossa Linha Zero possui alfajores com
-zero adição de açúcares e zero lactose.
+Resposta: Sim! Nossa Linha Zero possui alfajores com zero adição de açúcares e zero lactose, disponíveis nas versões Tradicional, Branco e Doce de Leite.
 
 FAQ003
-Pergunta: Quais adoçantes são utilizados?
+Pergunta: Quais adoçantes são utilizados no Alfajor Zero?
 Resposta: Entre os ingredientes utilizados estão
 maltitol, stevia, sorbitol e xilitol. Confira a
 composição específica de cada produto no rótulo.
