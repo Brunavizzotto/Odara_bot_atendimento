@@ -140,14 +140,6 @@ Todo o conhecimento do bot fica em [`backend/odara_info.txt`](backend/odara_info
 
 Os links do site e do WhatsApp usados nos botões ficam nas constantes `SITE_URL` e `WHATSAPP_URL`, no início do [`backend/main.py`](backend/main.py).
 
-## Próximos passos
-
-- [ ] Salvar as conversas em banco de dados (hoje elas ficam só na memória e se perdem quando o servidor reinicia)
-- [ ] Registrar métricas de atendimento para montar um dashboard de indicadores
-- [ ] Coletar a satisfação do cliente com 👍/👎 após as respostas
-- [ ] Restringir o CORS ao domínio oficial da Odara antes de ir para produção
-- [ ] Tornar a URL da API configurável no frontend
-- [ ] Publicar o bot em um servidor e integrar ao site da Odara
 
 ## 👥 Equipe
 
