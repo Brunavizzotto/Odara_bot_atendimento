@@ -24,6 +24,10 @@ app.add_middleware(
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 CONTEXTO_ODARA = (BASE_DIR / "odara_info.txt").read_text(encoding="utf-8")
 
+# Canais oficiais (os mesmos da base de conhecimento odara_info.txt)
+SITE_URL = "https://www.alfajoresodara.com.br/"
+WHATSAPP_URL = "https://wa.me/555195983800"
+
 # Memória de sessão por cliente (em produção, use banco de dados ou Redis)
 sessoes = {}
 
@@ -32,11 +36,36 @@ class MensagemEntrada(BaseModel):
     conteudo: str
     tipo: str = "texto"  # "botao" ou "texto"
 
+BOTAO_MENU = {"id": "voltar_menu", "label": "⬅️ Menu Principal"}
+
 BOTOES_MENU = [
-    {"id": "ver_cardapio", "label": "📋 Ver Cardápio"},
-    {"id": "fazer_pedido", "label": "🛍️ Fazer Pedido"},
+    {"id": "ver_produtos", "label": "📋 Ver Sabores"},
+    {"id": "como_comprar", "label": "🛍️ Como Comprar"},
     {"id": "falar_humano", "label": "👩🏻‍💻 Falar com Atendente"},
 ]
+
+# Respostas fixas dos botões, alinhadas com a base de conhecimento
+RESPOSTAS_BOTOES = {
+    "ver_produtos": {
+        "texto": f"Confira todas as nossas linhas e sabores em nosso site 💛\n{SITE_URL}",
+        "botoes": [{"id": "como_comprar", "label": "🛍️ Como Comprar"}, BOTAO_MENU],
+    },
+    "como_comprar": {
+        "texto": (
+            "É bem simples, Odaralover! Acesse nosso site, escolha seus produtos, "
+            "adicione ao carrinho e siga as etapas de finalização 💛\n"
+            f"{SITE_URL}"
+        ),
+        "botoes": [BOTAO_MENU],
+    },
+    "falar_humano": {
+        "texto": (
+            "Para falar com nossa equipe, entre em contato pelo nosso WhatsApp oficial:\n"
+            f"{WHATSAPP_URL}"
+        ),
+        "botoes": [BOTAO_MENU],
+    },
+}
 
 # Quantas mensagens antigas (cliente + bot) mandamos para a LLM.
 # Limitar evita que conversas longas fiquem lentas e caras.
@@ -66,7 +95,10 @@ def perguntar_llm(pergunta: str, historico: list) -> str:
 
     if not texto:
         # Não salva no histórico, para não "ensinar" a falha ao modelo
-        return "Desculpe, tive um probleminha para responder agora. Pode tentar de novo ou falar com nossa atendente?"
+        return (
+            "Desculpe, tive um probleminha para responder agora. Pode tentar de novo "
+            f"ou falar com nossa equipe pelo WhatsApp: {WHATSAPP_URL}"
+        )
 
     # Guarda a troca no histórico do cliente
     historico.append({"role": "user", "texto": pergunta})
@@ -85,89 +117,21 @@ def responder(msg: MensagemEntrada):
     entrada = msg.conteudo.strip()
 
     if uid not in sessoes:
-        sessoes[uid] = {"estado": "MENU", "pedido": {}, "historico": []}
+        sessoes[uid] = {"historico": []}
 
     sessao = sessoes[uid]
-    estado = sessao["estado"]
 
     # Atalho global: voltar ao início a qualquer momento
     if entrada in ("inicio", "voltar_menu"):
-        sessao["estado"] = "MENU"
-        sessao["pedido"] = {}
         return {
-            "texto": "Olá! Bem-vindo à Odara 🍫 Escolha uma opção abaixo ou digite sua dúvida:",
+            "texto": "Olá, Odaralover! Bem-vindo à Odara 💛 Escolha uma opção abaixo ou digite sua dúvida:",
             "botoes": BOTOES_MENU,
         }
 
-    # --- FLUXO DE BOTÕES (MÁQUINA DE ESTADOS) ---
+    # --- BOTÕES: respostas fixas que direcionam aos canais oficiais ---
+    if msg.tipo == "botao" and entrada in RESPOSTAS_BOTOES:
+        return RESPOSTAS_BOTOES[entrada]
 
-    if estado == "MENU" and msg.tipo == "botao":
-        if entrada == "ver_cardapio":
-            return {
-                "texto": (
-                    "Nossos alfajores artesanais:\n"
-                    "• Doce de Leite — R$ 10\n"
-                    "• Ninho com Nutella — R$ 12\n"
-                    "• Meio Amargo c/ Frutas Vermelhas — R$ 12\n"
-                    "• Caixa Presente (6 un.) — R$ 65"
-                ),
-                "botoes": [
-                    {"id": "fazer_pedido", "label": "🛍️ Fazer Pedido"},
-                    {"id": "voltar_menu", "label": "⬅️ Menu Principal"},
-                ],
-            }
-
-        if entrada == "fazer_pedido":
-            sessao["estado"] = "ESCOLHENDO_ENTREGA"
-            return {
-                "texto": "Como você prefere receber seus alfajores?",
-                "botoes": [
-                    {"id": "Entrega (Delivery)", "label": "🛵 Entrega"},
-                    {"id": "Retirada no local", "label": "🏪 Retirada"},
-                    {"id": "voltar_menu", "label": "⬅️ Cancelar"},
-                ],
-            }
-
-        if entrada == "falar_humano":
-            return {
-                "texto": "Certo! Nossa equipe já foi avisada e continuará seu atendimento em instantes.",
-                "botoes": [{"id": "voltar_menu", "label": "⬅️ Voltar ao Início"}],
-            }
-
-    elif estado == "ESCOLHENDO_ENTREGA":
-        sessao["pedido"]["modalidade"] = entrada
-        sessao["estado"] = "AGUARDANDO_SABORES"
-        return {
-            "texto": "Perfeito! Agora digite os sabores e quantidades desejadas (ex: 3 Doce de Leite, 2 Ninho):",
-            "botoes": [{"id": "voltar_menu", "label": "⬅️ Cancelar"}],
-        }
-
-    elif estado == "AGUARDANDO_SABORES":
-        sessao["pedido"]["itens"] = entrada
-        sessao["estado"] = "CONFIRMACAO"
-        mod = sessao["pedido"]["modalidade"]
-        return {
-            "texto": f"Confira seu pedido:\n• Modalidade: {mod}\n• Itens: {entrada}\n\nPodemos confirmar?",
-            "botoes": [
-                {"id": "confirmar", "label": "✅ Confirmar Pedido"},
-                {"id": "voltar_menu", "label": "✏️ Cancelar"},
-            ],
-        }
-
-    elif estado == "CONFIRMACAO" and entrada == "confirmar":
-        # Aqui você pode salvar o pedido no banco ou disparar um aviso/WhatsApp para a loja
-        sessao["estado"] = "MENU"
-        return {
-            "texto": "Pedido recebido! Nossa equipe vai confirmar o valor final e o pagamento com você.",
-            "botoes": [{"id": "voltar_menu", "label": "⬅️ Novo Atendimento"}],
-        }
-
-    # --- ROTA DA LLM (TEXTO LIVRE FORA DO PEDIDO) ---
+    # --- ROTA DA LLM (TEXTO LIVRE) ---
     resposta_ia = perguntar_llm(entrada, sessao["historico"])
-    return {
-        "texto": resposta_ia,
-        "botoes": [
-            {"id": "fazer_pedido", "label": "🛍️ Fazer Pedido"},
-            {"id": "voltar_menu", "label": "⬅️ Menu Principal"},
-        ],
-    }
+    return {"texto": resposta_ia, "botoes": [BOTAO_MENU]}
