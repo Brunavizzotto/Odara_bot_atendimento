@@ -1,87 +1,421 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <title>Atendimento Odara</title>
-  <style>
-    body { font-family: sans-serif; background: #f5f0eb; display: flex; justify-content: center; padding: 30px; }
-    .chat-box { width: 380px; background: #fff; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); overflow: hidden; display: flex; flex-direction: column; height: 540px; }
-    .header { background: #4a2c2a; color: #fff; padding: 14px; font-weight: bold; }
-    .messages { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-    .msg { max-width: 82%; padding: 10px 12px; border-radius: 10px; white-space: pre-line; font-size: 14px; line-height: 1.4; }
-    .bot { background: #f1e6df; align-self: flex-start; }
-    .user { background: #4a2c2a; color: #fff; align-self: flex-end; }
-    .botoes { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 10px; }
-    .botoes button { background: #fff; border: 1px solid #4a2c2a; color: #4a2c2a; border-radius: 16px; padding: 6px 12px; cursor: pointer; font-size: 13px; }
-    .botoes button:hover { background: #4a2c2a; color: #fff; }
-    .input-area { display: flex; border-top: 1px solid #eee; }
-    .input-area input { flex: 1; border: none; padding: 12px; outline: none; }
-    .input-area button { background: #4a2c2a; color: #fff; border: none; padding: 0 18px; cursor: pointer; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atendimento Odara</title>
+
+    <style>
+        /* Configuração geral da página */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Urbane", Arial, sans-serif;
+            background: #F5F5F5;
+            display: flex;
+            justify-content: center;
+            padding: 30px;
+            margin: 0;
+        }
+
+        /* Janela do chatbot */
+        .chat-box {
+            width: 380px;
+            max-width: 100%;
+            background: #FFFFFF;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 540px;
+        }
+
+        /* Cabeçalho */
+        .header {
+            background: #FFB81C;
+            color: #000000;
+            padding: 14px;
+            flex-shrink: 0;
+        }
+
+        .header-titulo {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .header-subtitulo {
+            font-size: 12px;
+            font-weight: normal;
+            margin-top: 3px;
+        }
+
+        /* Área de rolagem da conversa */
+        .chat-conteudo {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+        }
+
+        /* Área das mensagens */
+        .messages {
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Formato dos balões */
+        .msg {
+            max-width: 90%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+            font-size: 14px;
+            line-height: 1.4;
+            flex-shrink: 0;
+        }
+
+        /* Mensagem da assistente */
+        .bot {
+            background: #FFF3D6;
+            color: #000000;
+            align-self: flex-start;
+        }
+
+        /* Mensagem do cliente */
+        .user {
+            background: #FFB81C;
+            color: #000000;
+            align-self: flex-end;
+        }
+
+        /* Área das categorias e submenus */
+        .botoes {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 0 14px 14px;
+        }
+
+        /* Botões das categorias */
+        .botoes button {
+            width: 100%;
+            background: #FFFFFF;
+            border: 1px solid #FFB81C;
+            color: #000000;
+            border-radius: 20px;
+            padding: 10px 14px;
+            cursor: pointer;
+            font-size: 13px;
+            font-family: inherit;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .botoes button:hover {
+            background: #FFB81C;
+            color: #000000;
+        }
+
+        /* Botão de voltar ao menu */
+        .botoes button.btn-voltar {
+            border: 1px solid #DDDDDD;
+            border-radius: 12px;
+            background: #FFFFFF;
+            color: #000000;
+        }
+
+        .botoes button.btn-voltar:hover {
+            background: #F5F5F5;
+        }
+
+        /* Área de digitação */
+        .input-area {
+            display: flex;
+            border-top: 1px solid #EEEEEE;
+            flex-shrink: 0;
+        }
+
+        .input-area input {
+            flex: 1;
+            min-width: 0;
+            border: none;
+            padding: 12px;
+            outline: none;
+            font-family: inherit;
+        }
+
+        /* Botão Enviar */
+        .input-area button {
+            background: #FFB81C;
+            color: #000000;
+            border: none;
+            padding: 0 18px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+        }
+
+        /* Links das respostas */
+        .bot a {
+            color: #000000;
+            font-weight: bold;
+            text-decoration: underline;
+            overflow-wrap: anywhere;
+        }
+
+        .bot a:hover {
+            color: #555555;
+        }
+
+        /* Botão de atendimento pelo WhatsApp */
+        .whatsapp-btn {
+            display: block;
+            width: 100%;
+            background: #128C4A;
+            color: #FFFFFF;
+            padding: 14px 12px;
+            border-radius: 12px;
+            text-align: center;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .whatsapp-btn:hover {
+            background: #08783E;
+        }
+
+        /* Acessibilidade */
+        button:focus-visible,
+        input:focus-visible,
+        a:focus-visible {
+            outline: 2px solid #000000;
+            outline-offset: -2px;
+        }
+
+    </style>
 </head>
+
 <body>
-  <div class="chat-box">
-    <div class="header">🍫 Odara Alfajores</div>
-    <div class="messages" id="messages"></div>
-    <div class="botoes" id="botoes"></div>
-    <div class="input-area">
-      <input type="text" id="input" placeholder="Digite sua dúvida..." />
-      <button onclick="enviarTexto()">Enviar</button>
+
+    <!-- Estrutura do chatbot -->
+    <div class="chat-box">
+
+        <!-- Cabeçalho -->
+        <div class="header">
+            <div class="header-titulo">🍫 Odara Alfajores</div>
+            <div class="header-subtitulo">Assistente virtual</div>
+        </div>
+
+        <!-- Mensagens e botões -->
+        <div class="chat-conteudo" id="chat-conteudo">
+            <div class="messages" id="messages"></div>
+            <div class="botoes" id="botoes"></div>
+        </div>
+
+        <!-- Campo de digitação -->
+        <div class="input-area">
+            <input type="text" id="input"
+                   placeholder="Digite sua dúvida..." />
+            <button onclick="enviarTexto()">Enviar</button>
+        </div>
+
     </div>
-  </div>
 
-  <script>
-    const API_URL = "http://127.0.0.1:8000/chat";
-    const userId = "cliente_" + Math.random().toString(36).slice(2, 9);
+    <script>
 
-    function adicionarMensagem(texto, remetente) {
-      const div = document.createElement("div");
-      div.className = `msg ${remetente}`;
-      div.textContent = texto;
-      const box = document.getElementById("messages");
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
-    }
+        // Comunicação com o servidor Python
+        const API_URL = "/chat";
+        const userId = "cliente_" + Math.random().toString(36).slice(2, 9);
 
-    function renderizarBotoes(lista) {
-      const container = document.getElementById("botoes");
-      container.innerHTML = "";
-      lista.forEach(btn => {
-        const el = document.createElement("button");
-        el.textContent = btn.label;
-        el.onclick = () => enviar(btn.id, "botao", btn.label);
-        container.appendChild(el);
-      });
-    }
+        let linkWhatsApp = null;
+        let enviando = false;
 
-    async function enviar(conteudo, tipo, textoVisivel = null) {
-      if (textoVisivel) adicionarMensagem(textoVisivel, "user");
-      renderizarBotoes([]);
+        // Adiciona uma mensagem à conversa
+        function adicionarMensagem(texto, remetente) {
+            const div = document.createElement("div");
+            div.className = `msg ${remetente}`;
 
-      const res = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ user_id: userId, conteudo, tipo })
-      });
-      const data = await res.json();
-      adicionarMensagem(data.texto, "bot");
-      renderizarBotoes(data.botoes || []);
-    }
+            if (remetente === "bot") {
+                const partes = texto.split(/(https?:\/\/[^\s]+)/g);
 
-    function enviarTexto() {
-      const input = document.getElementById("input");
-      const texto = input.value.trim();
-      if (!texto) return;
-      input.value = "";
-      enviar(texto, "texto", texto);
-    }
+                partes.forEach(parte => {
+                    if (/^https?:\/\//.test(parte)) {
 
-    document.getElementById("input").addEventListener("keypress", e => {
-      if (e.key === "Enter") enviarTexto();
-    });
+                        const endereco = new URL(parte);
 
-    // Inicia a conversa automaticamente ao abrir a página
-    enviar("inicio", "botao");
-  </script>
+                        // Identifica o WhatsApp oficial da Odara
+                        if (
+                            endereco.origin === "https://wa.me" &&
+                            endereco.pathname === "/555195983800"
+                        ) {
+                            linkWhatsApp = "https://wa.me/555195983800";
+
+                        } else {
+                            // Cria os demais links
+                            const link = document.createElement("a");
+
+                            link.href = parte;
+                            link.textContent = parte;
+                            link.target = "_blank";
+                            link.rel = "noopener noreferrer";
+
+                            div.appendChild(link);
+                        }
+
+                    } else {
+                        div.appendChild(document.createTextNode(parte));
+                    }
+                });
+
+            } else {
+                div.textContent = texto;
+            }
+
+            const box = document.getElementById("messages");
+            box.appendChild(div);
+
+            rolarConversa();
+        }
+
+        // Mantém a conversa visível
+        function rolarConversa() {
+            const area = document.getElementById("chat-conteudo");
+            const ultimaMensagem =
+                document.getElementById("messages").lastElementChild;
+
+            if (ultimaMensagem) {
+                area.scrollTop =
+                    ultimaMensagem.getBoundingClientRect().top -
+                    area.getBoundingClientRect().top +
+                    area.scrollTop - 14;
+            }
+        }
+
+        // Cria os botões recebidos do backend
+        function renderizarBotoes(lista) {
+            const container = document.getElementById("botoes");
+            container.innerHTML = "";
+
+            // Botão verde de atendimento
+            if (linkWhatsApp) {
+                const whatsapp = document.createElement("a");
+
+                whatsapp.href = linkWhatsApp;
+                whatsapp.textContent = "Falar com atendente";
+                whatsapp.className = "whatsapp-btn";
+                whatsapp.target = "_blank";
+                whatsapp.rel = "noopener noreferrer";
+
+                container.appendChild(whatsapp);
+            }
+
+            // Botões das categorias e submenus
+            lista.forEach(btn => {
+                const el = document.createElement("button");
+
+                el.textContent = btn.label;
+
+                if (btn.id === "voltar_menu") {
+                    el.classList.add("btn-voltar");
+                    el.textContent = "Voltar ao menu principal";
+                }
+
+                el.onclick = () =>
+                    enviar(btn.id, "botao", el.textContent);
+
+                container.appendChild(el);
+            });
+        }
+
+        // Envia informações para o backend
+        async function enviar(conteudo, tipo, textoVisivel = null) {
+
+            if (enviando) return;
+            enviando = true;
+
+            linkWhatsApp = null;
+
+            if (textoVisivel) {
+                adicionarMensagem(textoVisivel, "user");
+            }
+
+            renderizarBotoes([]);
+
+            try {
+                const res = await fetch(API_URL, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        conteudo,
+                        tipo
+                    })
+                });
+
+                if (!res.ok) {
+                    throw new Error("Erro de comunicação");
+                }
+
+                const data = await res.json();
+
+                adicionarMensagem(data.texto, "bot");
+                renderizarBotoes(data.botoes || []);
+                rolarConversa();
+
+            } catch (erro) {
+                console.error(erro);
+
+                adicionarMensagem(
+                    "Não conseguimos responder agora. Tente novamente em instantes. 💛",
+                    "bot"
+                );
+
+                renderizarBotoes([
+                    {
+                        id: "voltar_menu",
+                        label: "Voltar ao menu principal"
+                    }
+                ]);
+
+            } finally {
+                enviando = false;
+            }
+        }
+
+        // Envia uma pergunta digitada pelo cliente
+        function enviarTexto() {
+            if (enviando) return;
+
+            const input = document.getElementById("input");
+            const texto = input.value.trim();
+
+            if (!texto) return;
+
+            input.value = "";
+            enviar(texto, "texto", texto);
+        }
+
+        // Permite enviar utilizando a tecla Enter
+        document.getElementById("input")
+            .addEventListener("keypress", e => {
+                if (e.key === "Enter") enviarTexto();
+            });
+
+        // Inicia a conversa automaticamente
+        enviar("inicio", "botao");
+
+    </script>
+
 </body>
 </html>
